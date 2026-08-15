@@ -1,4 +1,4 @@
-name: Terraform CI
+name: Terraform DevSecOps CI
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   terraform:
-    name: Terraform Validation
+    name: Terraform DevSecOps Validation
     runs-on: ubuntu-latest
 
     defaults:
@@ -24,12 +24,21 @@ jobs:
 
     steps:
 
+      # --------------------------------------------------
+      # 1. Checkout
+      # --------------------------------------------------
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # --------------------------------------------------
+      # 2. Terraform Setup
+      # --------------------------------------------------
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
+      # --------------------------------------------------
+      # 3. Azure OIDC Login
+      # --------------------------------------------------
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -37,14 +46,66 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      # --------------------------------------------------
+      # 4. Terraform Format Check
+      # --------------------------------------------------
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
 
+      # --------------------------------------------------
+      # 5. Terraform Init
+      # --------------------------------------------------
       - name: Terraform Init
         run: terraform init -backend=false
 
+      # --------------------------------------------------
+      # 6. Terraform Validate
+      # --------------------------------------------------
       - name: Terraform Validate
         run: terraform validate
 
+      # --------------------------------------------------
+      # 7. TFLint - Terraform Code Quality
+      # --------------------------------------------------
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Run TFLint
+        run: |
+          tflint --init
+          tflint
+
+      # --------------------------------------------------
+      # 8. Checkov - IaC Security Scan
+      # --------------------------------------------------
+      - name: Checkov Security Scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: Envirment/Test
+          framework: terraform
+          soft_fail: false
+
+      # --------------------------------------------------
+      # 9. Gitleaks - Secret Detection
+      # --------------------------------------------------
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # --------------------------------------------------
+      # 10. Trivy - IaC Security Scan
+      # --------------------------------------------------
+      - name: Trivy IaC Security Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: config
+          scan-ref: Envirment/Test
+          severity: HIGH,CRITICAL
+          exit-code: 1
+
+      # --------------------------------------------------
+      # 11. Terraform Plan
+      # --------------------------------------------------
       - name: Terraform Plan
         run: terraform plan -input=false

@@ -1,0 +1,9 @@
+{
+  "name": "github-feature-basepipelinetest",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:Gitrepository0@122747300/BasePipeline@1334837715:ref:refs/heads/feature/basepipelinetest",
+  "description": "Tu run my first pipeline",
+  "audiences": [
+    "api://AzureADTokenExchange"
+  ]
+}
