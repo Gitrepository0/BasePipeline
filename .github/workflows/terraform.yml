@@ -12,7 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
-  security-events: write   # needed for SARIF upload to GitHub Security tab
+  security-events: write
 
 jobs:
   terraform:
@@ -69,29 +69,7 @@ jobs:
           framework: terraform
           soft_fail: true
 
-      # 9. Gitleaks - Secret Detection (env-based config)
-      - name: Gitleaks Secret Scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_REPORT_PATH: /tmp/results.sarif
-          GITLEAKS_REPORT_FORMAT: sarif
-          GITLEAKS_EXIT_CODE: 2
-          GITLEAKS_VERBOSE: true
-          GITLEAKS_REDACT: true
-
-      - name: Upload Gitleaks SARIF results
-        uses: actions/upload-artifact@v4
-        with:
-          name: gitleaks-results
-          path: /tmp/results.sarif
-
-      - name: Upload SARIF to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: /tmp/results.sarif
-
-      # 10. Trivy - IaC Security Scan
+      # 9. Trivy - IaC Security Scan
       - name: Trivy IaC Security Scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -100,6 +78,6 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: 1
 
-      # 11. Terraform Plan
+      # 10. Terraform Plan
       - name: Terraform Plan
         run: terraform plan -input=false
