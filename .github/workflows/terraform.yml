@@ -69,18 +69,16 @@ jobs:
           framework: terraform
           soft_fail: true
 
-      #      # 9. Gitleaks - Secret Detection
+      # 9. Gitleaks - Secret Detection (env-based config)
       - name: Gitleaks Secret Scan
         uses: gitleaks/gitleaks-action@v2
-        with:
-          args: |
-            detect --redact -v --exit-code=2 \
-              --report-format sarif \
-              --report-path /tmp/results.sarif \
-              --log-level debug \
-              --log-opts=-1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_REPORT_PATH: /tmp/results.sarif
+          GITLEAKS_REPORT_FORMAT: sarif
+          GITLEAKS_EXIT_CODE: 2
+          GITLEAKS_VERBOSE: true
+          GITLEAKS_REDACT: true
 
       - name: Upload Gitleaks SARIF results
         uses: actions/upload-artifact@v4
