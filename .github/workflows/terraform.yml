@@ -12,6 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  security-events: write   # needed if you want SARIF results in GitHub Security tab
 
 jobs:
   terraform:
@@ -23,22 +24,15 @@ jobs:
         working-directory: Envirment/Test
 
     steps:
-
-      # --------------------------------------------------
       # 1. Checkout
-      # --------------------------------------------------
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # --------------------------------------------------
       # 2. Terraform Setup
-      # --------------------------------------------------
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      # --------------------------------------------------
       # 3. Azure OIDC Login
-      # --------------------------------------------------
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -46,27 +40,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # --------------------------------------------------
       # 4. Terraform Format Check
-      # --------------------------------------------------
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
 
-      # --------------------------------------------------
       # 5. Terraform Init
-      # --------------------------------------------------
       - name: Terraform Init
         run: terraform init -backend=false
 
-      # --------------------------------------------------
       # 6. Terraform Validate
-      # --------------------------------------------------
       - name: Terraform Validate
         run: terraform validate
 
-      # --------------------------------------------------
       # 7. TFLint - Terraform Code Quality
-      # --------------------------------------------------
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
 
@@ -75,9 +61,7 @@ jobs:
           tflint --init
           tflint
 
-      # --------------------------------------------------
       # 8. Checkov - IaC Security Scan
-      # --------------------------------------------------
       - name: Checkov Security Scan
         uses: bridgecrewio/checkov-action@v12
         with:
@@ -85,17 +69,30 @@ jobs:
           framework: terraform
           soft_fail: true
 
-      # --------------------------------------------------
       # 9. Gitleaks - Secret Detection
-      # --------------------------------------------------
       - name: Gitleaks Secret Scan
         uses: gitleaks/gitleaks-action@v2
+        with:
+          args: detect --redact -v --exit-code=2 \
+            --report-format sarif \
+            --report-path /tmp/results.sarif \
+            --log-level debug \
+            --log-opts=-1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # --------------------------------------------------
+      - name: Upload Gitleaks SARIF results
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-results
+          path: /tmp/results.sarif
+
+      - name: Upload SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: /tmp/results.sarif
+
       # 10. Trivy - IaC Security Scan
-      # --------------------------------------------------
       - name: Trivy IaC Security Scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -104,8 +101,6 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: 1
 
-      # --------------------------------------------------
       # 11. Terraform Plan
-      # --------------------------------------------------
       - name: Terraform Plan
         run: terraform plan -input=false
