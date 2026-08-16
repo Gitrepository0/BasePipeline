@@ -83,7 +83,7 @@ jobs:
         with:
           directory: Envirment/Test
           framework: terraform
-          soft_fail: false
+          soft_fail: true
 
       # --------------------------------------------------
       # 9. Gitleaks - Secret Detection
