@@ -12,7 +12,7 @@ on:
 permissions:
   id-token: write
   contents: read
-  security-events: write   # needed if you want SARIF results in GitHub Security tab
+  security-events: write   # needed for SARIF upload to GitHub Security tab
 
 jobs:
   terraform:
@@ -28,7 +28,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Terraform Setup
+      # 2. Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
