@@ -29,8 +29,8 @@ resource "azurerm_network_interface" "nic1" {
 }
 
 resource "azurerm_virtual_machine" "vmb" {
-  
-  for_each              = var.vm
+
+  for_each = var.vm
 
   name                  = each.value.name
   location              = each.value.location
@@ -68,49 +68,49 @@ resource "azurerm_virtual_machine" "vmb" {
 }
 resource "azurerm_network_security_group" "nsg" {
 
-  for_each=var.vm
+  for_each            = var.vm
   name                = each.value.nsgname
   location            = each.value.location
   resource_group_name = each.value.resource_group_name
 
   security_rule {
-  name                       = "AllowHTTP"
-  priority                   = 110
-  direction                  = "Inbound"
-  access                     = "Allow"
-  protocol                   = "Tcp"
-  source_port_range          = "*"
-  destination_port_range     = "80"
-  source_address_prefix      = "*"
-  destination_address_prefix = "*"
-}
+    name                       = "AllowHTTP"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
 
-security_rule {
-  name                       = "AllowHTTPS"
-  priority                   = 120
-  direction                  = "Inbound"
-  access                     = "Allow"
-  protocol                   = "Tcp"
-  source_port_range          = "*"
-  destination_port_range     = "443"
-  source_address_prefix      = "*"
-  destination_address_prefix = "*"
-}
-security_rule {
-  name                       = "AllowRDP"
-  priority                   = 140
-  direction                  = "Inbound"
-  access                     = "Allow"
-  protocol                   = "Tcp"
-  source_port_range          = "*"
-  destination_port_range     = "22"
-  source_address_prefix      = "*"
-  destination_address_prefix = "*"
-}
+  security_rule {
+    name                       = "AllowHTTPS"
+    priority                   = 120
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+  security_rule {
+    name                       = "AllowRDP"
+    priority                   = 140
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "22"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "nsg_subnet" {
-  for_each = var.vm
+  for_each                  = var.vm
   subnet_id                 = data.azurerm_subnet.datasub[each.key].id
   network_security_group_id = azurerm_network_security_group.nsg[each.key].id
 }
