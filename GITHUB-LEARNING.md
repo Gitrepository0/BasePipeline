@@ -1,28 +1,14 @@
-\# GitHub DevOps Learning
+﻿# GitHub DevOps Learning
 
-
-
-\## Day 1
-
-
+## Day 1
 
 Topics Covered:
-
-\- Git Fundamentals
-
-\- Git Repository
-
-\- Git Branches
-
-\- Git Fetch
-
-\- Git Pull
-
-\- Git Remote
-
-
+- Git Fundamentals
+- Git Repository
+- Git Branches
+- Git Fetch
+- Git Pull
+- Git Remote
 
 Learning Goal:
-
 DevOps and DevSecOps Engineer
-
